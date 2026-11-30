@@ -33,7 +33,7 @@
       if (!token) { location.replace('/join?code=' + encodeURIComponent(CODE)); return; }
       const body = document.getElementById('play-body');
       const countdown = R.Countdown(document.getElementById('play-clock'));
-      let shownKey = null, last = null;
+      let shownKey = null, last = null, waitingNote = false;
 
       function headers() { return { 'X-Team-Token': token }; }
 
@@ -75,9 +75,18 @@
         const input = document.getElementById('play-answer');
         const btn = body.querySelector('button[type=submit]');
         if (!input || !btn) return;
+        const note = document.getElementById('play-saved');
         input.disabled = btn.disabled = !s.answer_open;
-        if (!s.answer_open) document.getElementById('play-saved').textContent =
-          s.my_answer ? 'Vaqt tugadi. Javobingiz: «' + s.my_answer + '».' : 'Vaqt tugadi. Javob yuborilmadi.';
+        if (s.clock_waiting) {
+          note.textContent = 'Boshlovchi taymerni boshlagach javob yozishingiz mumkin.';
+          waitingNote = true;
+        } else if (!s.answer_open) {
+          note.textContent = s.my_answer ? 'Vaqt tugadi. Javobingiz: «' + s.my_answer + '».' : 'Vaqt tugadi. Javob yuborilmadi.';
+        } else if (waitingNote) {                                   /* the clock has just started */
+          waitingNote = false;
+          note.textContent = '';
+          input.focus();
+        }
       }
 
       function renderReveal(s) {

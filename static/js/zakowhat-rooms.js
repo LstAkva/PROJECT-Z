@@ -48,18 +48,33 @@
 
   /* Local countdown between polls: the server's remaining_seconds is the source of truth. */
   function Countdown(node) {
-    let left = null, paused = false, frozen = false;
+    /* Counts down to a fixed end time. Every poll reports whole seconds (rounded up) and arrives a little late,
+       so taking each report at face value made the clock step back (51 50 51 49). A report only moves the end
+       time when it disagrees by more than DRIFT_MS: the host added time, or the phone slept. */
+    const DRIFT_MS = 1500;
+    let left = null, paused = false, frozen = false, endsAt = 0;
+    function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
+    function secondsLeft() { return Math.max(0, Math.ceil((endsAt - now()) / 1000)); }
     setInterval(function () {
       if (left === null || paused || frozen) return;
-      left = Math.max(0, left - 1);
-      draw();
-    }, 1000);
+      const next = secondsLeft();
+      if (next !== left) { left = next; draw(); }
+    }, 200);
     function draw() {
       node.textContent = left === null ? '' : (paused ? '⏸ ' : '') + clock(left);
       node.classList.toggle('is-low', left !== null && left <= 10);
     }
     /* isPaused shows ⏸; isFrozen (clock not started yet) stops the count without the icon */
-    return { set: function (seconds, isPaused, isFrozen) { left = (seconds === null || seconds === undefined) ? null : seconds; paused = !!isPaused; frozen = !!isFrozen; draw(); } };
+    return { set: function (seconds, isPaused, isFrozen) {
+      const wasRunning = left !== null && !paused && !frozen;
+      paused = !!isPaused; frozen = !!isFrozen;
+      if (seconds === null || seconds === undefined) { left = null; draw(); return; }
+      if (paused || frozen) { left = seconds; draw(); return; }
+      const reported = now() + seconds * 1000;
+      if (!wasRunning || Math.abs(reported - endsAt) > DRIFT_MS) endsAt = reported;
+      left = secondsLeft();
+      draw();
+    } };
   }
 
   /* Repeating poll; slower while the tab is hidden. Stops when fn returns false. */

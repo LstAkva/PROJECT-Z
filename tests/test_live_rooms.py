@@ -203,7 +203,6 @@ def test_pause_resume_and_extra_time(anon, owner, pack):
     token = join(anon, code, "Sabrlilar")
     state = host(anon, owner, code, "start")
     assert state["clock_waiting"] is True
-    answer(anon, code, token, "Javob 1")                              # teams may answer while the question is read
     state = host(anon, owner, code, "timer", {"action": "add", "seconds": 15})
     assert state["clock_waiting"] is True and state["remaining_seconds"] == 55   # still not started
     state = host(anon, owner, code, "timer", {"action": "resume"})
@@ -216,10 +215,37 @@ def test_pause_resume_and_extra_time(anon, owner, pack):
     host(anon, owner, code, "timer", {"action": "explode"}, expect=422)
 
 
+def test_no_answers_before_the_host_starts_the_clock(anon, owner, pack):
+    """Reported 30 Nov 2026: teams could send answers while the question was still being read."""
+    code = create(anon, owner, pack, seconds_per_question=40)
+    token = join(anon, code, "Shoshqaloqlar")
+    host(anon, owner, code, "start")
+    assert me(anon, code, token)["answer_open"] is False
+    res = answer(anon, code, token, "Javob 1", expect=409)
+    assert "Taymer hali boshlanmadi" in res["detail"]
+    host(anon, owner, code, "timer", {"action": "add", "seconds": 15})          # still not started
+    answer(anon, code, token, "Javob 1", expect=409)
+    host(anon, owner, code, "timer", {"action": "resume"})
+    assert me(anon, code, token)["answer_open"] is True
+    answer(anon, code, token, "Javob 1")
+    host(anon, owner, code, "reveal")
+    host(anon, owner, code, "next")                                              # the next question waits again
+    assert me(anon, code, token)["answer_open"] is False
+    answer(anon, code, token, "Javob 2", expect=409)
+    play = anon.get(f"/room/{code}").text
+    assert "Boshlovchi taymerni boshlagach" in play
+
+
+def test_phone_clock_does_not_step_back_on_each_poll(anon):
+    js = anon.get("/static/js/zakowhat-rooms.js").text
+    assert "DRIFT_MS" in js and "endsAt" in js and "left - 1" not in js
+
+
 def test_host_can_overrule_the_automatic_check(anon, owner, pack):
     code = create(anon, owner, pack)
     a = join(anon, code, "Apellyatsiya")
     host(anon, owner, code, "start")
+    host(anon, owner, code, "timer", {"action": "resume"})
     answer(anon, code, a, "Birinchi javob")                            # automatic check: wrong
     state = host(anon, owner, code, "reveal")
     item = state["answers"][0]
@@ -247,6 +273,7 @@ def test_export_is_owner_only_csv_and_safe_for_spreadsheets(anon, owner, pack):
     a = join(anon, code, "=HYPERLINK(1)")
     join(anon, code, "Oddiy")
     host(anon, owner, code, "start")
+    host(anon, owner, code, "timer", {"action": "resume"})
     answer(anon, code, a, "Javob 1")
     host(anon, owner, code, "reveal")
     res = anon.get(f"/api/rooms/{code}/export", headers=_hdr(owner))
@@ -264,6 +291,7 @@ def test_rooms_never_create_games_or_statistics(anon, owner, pack, db_session):
     code = create(anon, owner, pack)
     token = join(anon, code, "Statistikasiz")
     host(anon, owner, code, "start")
+    host(anon, owner, code, "timer", {"action": "resume"})
     answer(anon, code, token, "Javob 1")
     host(anon, owner, code, "reveal")
     assert db_session.query(SoloAttempt).count() == before

@@ -173,6 +173,7 @@ def test_room_answer_limit_is_per_team(anon, db_session, monkeypatch):
     code = anon.post("/api/rooms", json={"quiz_id": pack.id}, headers=_hdr(owner)).json()["code"]
     tokens = [anon.post("/api/rooms/join", json={"code": code, "team_name": f"Jamoa {n}"}).json()["token"] for n in range(3)]
     anon.post(f"/api/rooms/{code}/start", headers=_hdr(owner))
+    anon.post(f"/api/rooms/{code}/timer", json={"action": "resume"}, headers=_hdr(owner))
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.delenv("TESTING", raising=False)
     auth._RATE_LIMIT_BUCKETS.clear()

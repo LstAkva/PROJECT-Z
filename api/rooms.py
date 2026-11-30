@@ -175,9 +175,9 @@ def _remaining(room: LiveRoom) -> Optional[int]:
 
 
 def _answer_window_open(room: LiveRoom) -> bool:
-    if room.status != "question":
+    if room.status != "question" or _clock_waiting(room):    # answers open when the host starts the clock
         return False
-    if room.paused_remaining is not None:
+    if room.paused_remaining is not None:                     # paused mid-question: teams may still answer
         return room.paused_remaining > 0
     deadline = _aware(room.question_deadline)
     return deadline is None or _now() <= deadline + timedelta(seconds=ANSWER_GRACE_SECONDS)
@@ -573,6 +573,9 @@ def submit_room_answer(code: str, payload: AnswerRequest, request: Request, resp
     response.headers.update(NO_STORE)
     room = _load_room(code, db, lock=True)
     team = _team_for(room, x_team_token, db)
+    if _clock_waiting(room):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="Taymer hali boshlanmadi — boshlovchi boshlagach javob yuboring")
     if not _answer_window_open(room):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Javob qabul qilish vaqti tugadi")
     text = clean_visible_text(payload.text, 300)
