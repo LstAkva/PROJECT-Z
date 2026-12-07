@@ -15,16 +15,45 @@ TOOLS = {name: Path(f"templates/{name}.html").read_text(encoding="utf-8") for na
 AUTH_MODAL = Path("templates/components/auth_modal.html").read_text(encoding="utf-8")
 
 
+TOOLS_CSS = Path("static/css/tailwind-tools.css").read_text(encoding="utf-8")
+
+
 def test_tool_pages_use_the_shared_brand_theme():
     for name, html in TOOLS.items():
-        assert "js/zakowhat-tailwind-brand.js" in html, name
+        assert "css/tailwind-tools.css" in html, name
         assert "tailwind.config = {" not in html, name                     # no page-local indigo palette
-        assert html.index("cdn.tailwindcss.com") < html.index("zakowhat-tailwind-brand.js"), name
         assert "Cinzel" not in html and "Playfair+Display" in html, name
         assert 'brand_mark("' in html, name                                 # the real mark, not a "Z" tile
-    # indigo utilities now resolve to the brand burgundy, slate to the ink/charcoal neutrals
+    # the config the stylesheet was generated with: indigo -> brand burgundy, slate -> ink/charcoal neutrals
     assert '600: "#782F3B"' in BRAND_JS and 'indigo: burgundy' in BRAND_JS
     assert '900: "#171417"' in BRAND_JS and '800: "#30252B"' in BRAND_JS
+
+
+def test_tool_pages_do_not_run_tailwind_in_the_browser():
+    """Faster tool pages: a prebuilt stylesheet instead of downloading and running the Tailwind Play CDN."""
+    for name, html in TOOLS.items():
+        assert "cdn.tailwindcss.com" not in html, name
+        assert "zakowhat-tailwind-brand.js" not in html, name               # build-time config only
+    # generated with the brand theme: burgundy buttons, ink page, brand radius
+    assert ".bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(120 47 59" in TOOLS_CSS
+    assert ".bg-slate-950{--tw-bg-opacity:1;background-color:rgb(16 14 16" in TOOLS_CSS
+    assert ".rounded-xl{border-radius:8px}" in TOOLS_CSS
+
+
+def test_tool_stylesheet_covers_every_utility_the_tool_pages_use():
+    """Every simple utility class in the tool templates has a rule in the prebuilt stylesheet."""
+    import re
+    simple = re.compile(r"^-?(bg|text|border|rounded|p[trblxy]?|m[trblxy]?|gap|w|h|min-h|max-w|flex|grid|items|justify|"
+                        r"font|tracking|leading|shadow|opacity|space-[xy]|divide|ring|inset|top|left|right|bottom|z)(-[a-z0-9./]+)*$")
+    missing = set()
+    for name, html in TOOLS.items():
+        for attr in re.findall(r'class="([^"$`{}]*)"', html):
+            for cls in attr.split():
+                if simple.match(cls) and f".{re.escape(cls).replace('/', chr(92) + '/')}" not in TOOLS_CSS \
+                        and "." + cls.replace("/", "\\/").replace(".", "\\.") not in TOOLS_CSS:
+                    missing.add(cls)
+    known_non_tailwind = {"text-xxs"}                                   # page-defined or no-op names, if any
+    assert missing - known_non_tailwind == set(), sorted(missing)[:20]
 
 
 def test_tool_headers_wrap_instead_of_overflowing_on_phones():

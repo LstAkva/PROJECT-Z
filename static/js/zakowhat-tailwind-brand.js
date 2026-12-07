@@ -1,6 +1,8 @@
 /**
- * ZakoWhat brand theme for the tool pages that still use the Tailwind Play CDN
- * (Question Bank, Builder, Owner panel). Load right after cdn.tailwindcss.com.
+ * ZakoWhat brand theme (Tailwind config) for the tool pages: Question Bank, Builder, Owner panel.
+ *
+ * Not loaded by the pages at runtime: it is the config static/css/tailwind-tools.css was generated with
+ * (the pages link that stylesheet instead of running cdn.tailwindcss.com). Change it, then regenerate the CSS.
  *
  * The pages' markup keeps its slate/indigo utility names; this file re-points those scales at the
  * design system's own colours (static/css/zakowhat-design-system.css :root), so the tools match the
