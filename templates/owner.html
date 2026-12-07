@@ -7,23 +7,10 @@
     <title>ZakoWhat — Owner Panel</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="{{ static_url('js/zakowhat-tailwind-brand.js') }}"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .animate-fade-in { animation: fadeIn 0.2s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -31,9 +18,11 @@
     <script src="{{ static_url('js/zakowhat-dialog.js') }}"></script>
     <style>
         /* Contrast (WCAG AA) on the dark owner panel: slate-500 helper text was 3.75:1, field edges ~1.3:1 */
-        .text-slate-500 { color: #94A3B8 !important; }
+        .text-slate-500 { color: #B5ACA8 !important; }
         input.border-slate-800, select.border-slate-800, textarea.border-slate-800,
-        input.border-slate-700, select.border-slate-700, textarea.border-slate-700 { border-color: #64748B !important; }
+        input.border-slate-700, select.border-slate-700, textarea.border-slate-700 { border-color: #84796F !important; }
+        /* phones: header controls were ~26px tall; 36px+ tap targets */
+        @media (max-width: 640px) { header button, header nav a { min-height: 36px; } }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
@@ -85,20 +74,21 @@
         <!-- Top Header & Safety Guard Banner -->
         <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-16 gap-4">
+                <div class="flex flex-wrap items-center justify-between min-h-16 py-3 gap-x-4 gap-y-2">
                     
                     <!-- Left: Brand & Environment Badge -->
                     <div class="flex items-center gap-3">
-                        <span class="text-lg font-black tracking-tight text-white flex items-center gap-2">
-                            <span class="text-indigo-400">⚡</span>
-                            <span>ZAKOWHAT</span>
-                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                        {% from "components/brand_mark.html" import brand_mark %}
+                        <span class="text-lg tracking-tight text-white flex items-center gap-2">
+                            {{ brand_mark("owner", "w-8 h-6 shrink-0 text-slate-100") }}
+                            <span class="font-display text-xl font-semibold leading-none">ZakoWhat</span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                                 OWNER PANEL
                             </span>
                         </span>
 
                         <!-- Prominent DEV Environment Indicator -->
-                        <div id="env-indicator-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+                        <div id="env-indicator-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             <span id="env-badge-text">NEON DEV</span>
                         </div>
@@ -178,14 +168,14 @@
                 
                 <!-- System Status Banner -->
                 <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xl">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 shrink-0 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xl">
                             🛡️
                         </div>
                         <div>
                             <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tizim va Xavfsizlik Holati</div>
-                            <div class="text-sm font-bold text-white flex items-center gap-2">
-                                <span class="text-emerald-400">● Ishchi rejim:</span>
+                            <div class="text-sm font-bold text-white flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                                <span class="text-emerald-400 whitespace-nowrap">● Ishchi rejim:</span>
                                 <span id="dash-env-label" class="font-mono text-emerald-300">development</span>
                                 <span class="text-slate-500">•</span>
                                 <span id="dash-db-target-label" class="font-mono text-slate-300">DB: development</span>

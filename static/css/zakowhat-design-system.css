@@ -122,6 +122,18 @@
   --mode-rule-svoyak: var(--brass);        /* format rule for Svoya Igra cards and details */
   --state-correct: #8FCFAE;                /* gameplay verdicts: calm green and rose that read on ink */
   --state-incorrect: #E8939D;
+  /* Arena topic accents (icon and its chip only): muted, on-brand, 4.5:1+ on dark cards */
+  --topic-tarix: #D8B779;
+  --topic-adabiyot: #E2A0AC;
+  --topic-geografiya: #8FCFAE;
+  --topic-fan: #93B8E0;
+  --topic-sanat: #D9A3D0;
+  --topic-mantiq: #B8C0CC;
+  --topic-madaniyat: #E6B88A;
+  --topic-milliy: #E0A07E;
+  --celebrate-a: var(--brass);
+  --celebrate-b: #B4485A;
+  --celebrate-c: var(--ivory);
   --accent-brass-hover: var(--brass-300);
   --brand-mark-color: var(--ivory);
   --link-color: var(--brass-300);
@@ -188,6 +200,18 @@
   --mode-rule-svoyak: #B48A32;             /* golden brass that stays visible on ivory (brass-700 read as a brown border) */
   --state-correct: #2F6B4F;                /* gameplay verdicts on ivory */
   --state-incorrect: #A12D3C;
+  /* Arena topic accents on ivory: 4.5:1+ */
+  --topic-tarix: #7A602B;
+  --topic-adabiyot: #8C3A48;
+  --topic-geografiya: #2F6B4F;
+  --topic-fan: #2E5C8A;
+  --topic-sanat: #7D3D72;
+  --topic-mantiq: #4A5462;
+  --topic-madaniyat: #8A5A1E;
+  --topic-milliy: #9A4A26;
+  --celebrate-a: #B48A32;
+  --celebrate-b: var(--burgundy);
+  --celebrate-c: #2F6B4F;
   --accent-brass-hover: var(--brass-600);
   --brand-mark-color: var(--burgundy);
   --link-color: var(--burgundy);
@@ -838,28 +862,30 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--accent-brass);
   color: var(--accent-brass);
   background: rgba(197, 160, 89, 0.14);
-  box-shadow: 0 0 14px rgba(197, 160, 89, 0.3);
-  transform: translateY(-1px);
 }
 
 .theme-toggle-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
+}
+
+.theme-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 2px;
 }
 
 .theme-toggle-btn svg {
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  transition: transform var(--transition-base), color var(--transition-fast);
 }
 
 .theme-toggle-btn:hover svg {
-  transform: rotate(25deg) scale(1.1);
+  transform: rotate(20deg);
 }
 
-.sun-icon {
-  color: #F59E0B; /* Radiant celestial amber sun */
-}
-
+/* Both icons take the control's own colour (brass on hover), like the other header controls:
+   the old amber sun / sky-blue moon were the only off-palette colours in the masthead. */
+.sun-icon,
 .moon-icon {
-  color: #60A5FA; /* Serene celestial night blue */
+  color: inherit;
 }
 
 /* Header Right Controls Group */
@@ -3776,13 +3802,8 @@ body:has(#screen-gameplay:not(.hidden)) .site-footer { display: none; }
     white-space: nowrap !important;
     min-height: 38px !important;
   }
-  .category-pills-bar {
-    flex-wrap: wrap !important;
-    overflow-x: visible !important;
-  }
-  #arena-category-pills {
-    flex-wrap: wrap !important;
-  }
+  /* Topics: one row that swipes sideways inside itself (the page never scrolls sideways), so the
+     packs start on the first screen. Section 25 styles the row. */
 }
 
 /* ==========================================================================
@@ -6346,3 +6367,306 @@ button.game-cell:active {
 .room-qr { display: block; margin: 0 auto var(--space-4); width: clamp(160px, 18vw, 260px); height: auto; border-radius: var(--radius-sm); }
 .room-screen-title { margin: var(--space-16) 0 var(--space-4); text-align: center; font-family: var(--font-serif); font-size: clamp(2.4rem, 6vw, 5rem); color: var(--text-main); }
 .room-page kbd { padding: 0 var(--space-1); border: 1px solid var(--border-medium); border-radius: var(--radius-xs); font-family: var(--font-mono); font-size: 0.8em; color: var(--text-main); }
+
+/* ==========================================================================
+   25. VISUAL PASS (Dec 2026): phone Arena, homepage numbers, topic cards, game feel
+   Theme tokens only. Every movement here stops under prefers-reduced-motion (end of section).
+   ========================================================================== */
+
+/* ---- Homepage: real numbers under the hero buttons --------------------------------------------- */
+.home-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.home-stats li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+.home-stats strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--link-color);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.home-stats li + li::before {
+  content: "";
+  align-self: center;
+  width: 4px;
+  height: 4px;
+  margin-right: var(--space-4);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--accent-brass);
+}
+@media (max-width: 640px) {
+  .home-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    width: 100%;
+  }
+  .home-stats li {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+  .home-stats strong {
+    font-size: 1.35rem;
+  }
+  .home-stats li + li::before {
+    display: none;
+  }
+}
+
+/* ---- Homepage game cards: one line, then three short facts ---------------------------------- */
+.pillar-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pillar-facts li {
+  position: relative;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.pillar-facts li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--accent-brass);
+}
+
+/* ---- Arena cards: topic icon and label ---------------------------------------------------------- */
+.pack-topic {
+  --topic: var(--link-color);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.pack-topic[data-topic="tarix"] { --topic: var(--topic-tarix); }
+.pack-topic[data-topic="adabiyot"] { --topic: var(--topic-adabiyot); }
+.pack-topic[data-topic="geografiya"] { --topic: var(--topic-geografiya); }
+.pack-topic[data-topic="fan"] { --topic: var(--topic-fan); }
+.pack-topic[data-topic="sanat"] { --topic: var(--topic-sanat); }
+.pack-topic[data-topic="mantiq"] { --topic: var(--topic-mantiq); }
+.pack-topic[data-topic="madaniyat"] { --topic: var(--topic-madaniyat); }
+.pack-topic[data-topic="milliy"] { --topic: var(--topic-milliy); }
+.pack-topic-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--topic);
+  background: color-mix(in srgb, var(--topic) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--topic) 35%, transparent);
+}
+.pack-topic-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.pack-topic .pack-category {
+  color: var(--topic);
+}
+
+/* ---- Arena cards: progress bar under the card (signed-in players who started or finished a pack) - */
+.pack-bar {
+  height: 3px;
+  margin-top: calc(var(--space-1) * -1);
+  border-radius: 2px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+.pack-bar > span {
+  display: block;
+  height: 100%;
+  width: var(--pack-bar, 0%);
+  border-radius: inherit;
+  background: var(--link-color);
+  transition: width var(--motion-slow) var(--ease-out);
+}
+.pack-bar.is-done > span {
+  background: var(--state-correct);
+}
+
+/* ---- Arena on phones: packs on the first screen ------------------------------------------------- */
+@media (max-width: 640px) {
+  .arena-catalog-header {
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-3);
+  }
+  .arena-catalog-title {
+    font-size: 1.85rem;
+    margin-top: var(--space-1);
+    margin-bottom: 0;
+  }
+  .arena-catalog-desc {
+    display: none;
+  }
+  .arena-toolbar {
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .category-pills-bar {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .category-pills-label {
+    display: none;
+  }
+  #arena-category-pills {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  /* the right edge fades only when there is more to swipe to */
+  #arena-category-pills.is-scrollable {
+    -webkit-mask-image: linear-gradient(90deg, var(--ink) 0, var(--ink) calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, var(--ink) 0, var(--ink) calc(100% - 28px), transparent);
+  }
+  #arena-category-pills::-webkit-scrollbar {
+    display: none;
+  }
+  #arena-category-pills .category-pill {
+    scroll-snap-align: start;
+    min-height: 36px;
+  }
+  .arena-section-head {
+    margin-bottom: var(--space-3);
+  }
+}
+
+/* ---- Game: a ring around the clock that empties as time runs out --------------------------------- */
+.game-clock.has-ring {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  min-width: 3.6rem;
+  height: 3.6rem;
+  font-size: 1.45rem;
+  border-radius: 50%;
+}
+.game-clock.has-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(currentColor calc(var(--clock-frac, 1) * 360deg), var(--border-subtle) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), var(--ink) calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), var(--ink) calc(100% - 3px));
+  transition: background var(--motion-slow) linear;
+}
+.game-clock.has-ring #gameplay-timer-unit {
+  font-size: 0.62rem;
+}
+@keyframes zw-clock-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+.game-clock.has-ring.is-low {
+  animation: zw-clock-pulse 1s var(--ease-out) infinite;
+}
+
+/* ---- Game: the verdict lands — a small pop when right, a short shake when wrong ------------------ */
+@keyframes zw-pop {
+  0%   { opacity: 0; transform: scale(0.94); }
+  60%  { opacity: 1; transform: scale(1.025); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes zw-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(5px); }
+  60%      { transform: translateX(-3px); }
+  80%      { transform: translateX(2px); }
+}
+.game-table .feedback-banner.correct:not(.hidden) {
+  animation: zw-pop var(--motion-slow) var(--ease-out) backwards;
+}
+.game-table .feedback-banner.incorrect:not(.hidden) {
+  animation: zw-shake 420ms var(--ease-out);
+}
+
+/* ---- Results: numbers count up, and a short burst of brand confetti for a finished pack ---------- */
+.zw-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.zw-confetti i {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: 8px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--c);
+  opacity: 0;
+  animation: zw-confetti-fall var(--d) var(--ease-out) var(--delay) forwards;
+}
+@keyframes zw-confetti-fall {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 105vh) rotate(var(--r)); }
+}
+
+/* ---- Phones: footer links (18px tall) and the host's small room buttons get ~36px tap targets ---- */
+@media (max-width: 640px) {
+  .footer-col ul {
+    gap: 0.1rem;
+  }
+  .footer-link,
+  .footer-cookie-btn,
+  .room-small-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+}
+
+/* ---- Reduced motion: no ring pulse, no pop or shake, no confetti --------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .game-clock.has-ring.is-low,
+  .game-table .feedback-banner.correct:not(.hidden),
+  .game-table .feedback-banner.incorrect:not(.hidden) {
+    animation: none;
+  }
+  .game-clock.has-ring::before,
+  .pack-bar > span {
+    transition: none;
+  }
+  .zw-confetti {
+    display: none;
+  }
+}

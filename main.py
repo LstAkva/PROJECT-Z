@@ -19,6 +19,7 @@ from api.daily import router as daily_router
 from api.me import router as me_router
 from api.demo import router as demo_router
 from api.rooms import router as rooms_router, is_room_host, player_join_enabled
+from services.catalog_stats import catalog_stats
 
 
 @asynccontextmanager
@@ -245,8 +246,12 @@ def health_check():
 def read_grand_sanctum_homepage(request: Request, db: Session = Depends(get_db)):
     # Signed-out visitors get the sample question's answer row blurred with a sign-up invitation.
     viewer_signed_in = get_current_user_optional(request, db) is not None
+    try:
+        home_stats = catalog_stats(db)
+    except Exception:                      # the numbers are a nicety: the homepage must render without them
+        home_stats = None
     response = templates.TemplateResponse(request=request, name="homepage_grand_sanctum.html",
-                                          context={"viewer_signed_in": viewer_signed_in})
+                                          context={"viewer_signed_in": viewer_signed_in, "home_stats": home_stats})
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
 

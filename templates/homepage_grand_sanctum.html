@@ -104,6 +104,15 @@
             Kun Savoli
           </a>
         </div>
+
+        {# Real counts from the Arena catalogue (services/catalog_stats.py); hidden when there is nothing to count #}
+        {% if home_stats and home_stats.packs %}
+        <ul class="home-stats" id="home-stats" aria-label="ZakoWhat raqamlarda">
+          <li><strong>{{ home_stats.packs }}</strong><span>ta to‘plam</span></li>
+          <li><strong>{{ home_stats.questions }}</strong><span>ta savol</span></li>
+          <li><strong>Har kuni</strong><span>yangi Kun savoli</span></li>
+        </ul>
+        {% endif %}
       </div>
     </section>
 
@@ -239,9 +248,12 @@
             <span class="pillar-category">2 tur × 12 savol</span>
           </div>
           <h3 class="pillar-title">Zakovat</h3>
-          <p class="pillar-desc">
-            2 tur, har birida 12 tadan savol. Har bir savolga 90–180 soniya vaqt beriladi yoki vaqtsiz mashq qilishingiz mumkin. 12-savoldan so‘ng qisqa tanaffus. Har bir javobdan so‘ng to‘g‘ri javob, mavjud bo‘lsa izoh ham ko‘rsatiladi.
-          </p>
+          <p class="pillar-desc">Klassik format: savolni o‘qing, o‘ylang, javobni yozing.</p>
+          <ul class="pillar-facts">
+            <li>2 tur, har birida 12 savol, o‘rtada qisqa tanaffus</li>
+            <li>Har savolga 90–180 soniya yoki vaqtsiz mashq</li>
+            <li>Har javobdan so‘ng to‘g‘ri javob, mavjud bo‘lsa izoh</li>
+          </ul>
           <div class="hero-cta-group" style="margin-top: auto; padding-top: var(--space-5); justify-content: flex-start;">
             <a href="/arena?mode=classic_zakovat" class="btn btn-primary" id="gameCtaZakovat">Zakovat to‘plamlari &rarr;</a>
           </div>
@@ -257,9 +269,12 @@
             <span class="pillar-category">5 mavzu × 5 savol</span>
           </div>
           <h3 class="pillar-title">Svoya Igra</h3>
-          <p class="pillar-desc">
-            5 mavzu, har birida 10 dan 50 ballgacha 5 ta savol. To‘g‘ri javob ball qo‘shadi, noto‘g‘ri javob ball ayiradi, «O‘tkazish» esa 0 ball. Savollarni erkin tanlang yoki klassik tartibda o‘ynang.
-          </p>
+          <p class="pillar-desc">Mavzu va narxni o‘zingiz tanlaysiz — xato javob ball ayiradi.</p>
+          <ul class="pillar-facts">
+            <li>5 mavzu, har birida 10 dan 50 ballgacha 5 savol</li>
+            <li>To‘g‘ri — ball qo‘shiladi, noto‘g‘ri — ayriladi, «O‘tkazish» — 0</li>
+            <li>Savollarni erkin tanlang yoki klassik tartibda o‘ynang</li>
+          </ul>
           <div class="hero-cta-group" style="margin-top: auto; padding-top: var(--space-5); justify-content: flex-start;">
             <a href="/arena?mode=svoyak" class="btn btn-secondary" id="gameCtaSvoyak">Svoya Igra o‘yinlari &rarr;</a>
           </div>

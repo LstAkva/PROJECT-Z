@@ -8,59 +8,40 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        display: ['"Cinzel"', 'serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f5f7ff',
-                            100: '#ebf0fe',
-                            500: '#4f46e5',
-                            600: '#4338ca',
-                            700: '#3730a3',
-                            900: '#1e1b4b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{{ static_url('js/zakowhat-tailwind-brand.js') }}"></script>
     <style>
         .custom-gradient {
-            background: radial-gradient(circle at 50% 0%, rgba(79, 70, 229, 0.12) 0%, rgba(15, 23, 42, 0) 65%);
+            background: radial-gradient(circle at 50% 0%, rgba(120, 47, 59, 0.16) 0%, rgba(16, 14, 16, 0) 65%);
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #020617; }
-        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        ::-webkit-scrollbar-track { background: #100E10; }
+        ::-webkit-scrollbar-thumb { background: #30252B; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #43363D; }
+        /* field edges 3:1+ against the ink page (WCAG 1.4.11), as on the owner panel */
+        input.border-slate-800, select.border-slate-800, textarea.border-slate-800,
+        input.border-slate-700, select.border-slate-700, textarea.border-slate-700 { border-color: #84796F; }
+        /* phones: header controls were ~26px tall; 36px+ tap targets */
+        @media (max-width: 640px) { header button, header nav a { min-height: 36px; } }
     </style>
     <script src="{{ static_url('js/zakowhat-dialog.js') }}"></script>
 </head>
 <body class="min-h-full flex flex-col font-sans selection:bg-indigo-500 selection:text-white custom-gradient pb-24">
+    {% from "components/brand_mark.html" import brand_mark %}
 
     <!-- Top Navigation Header -->
     <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div class="flex items-center gap-6">
-                <a href="/" class="flex items-center gap-3 cursor-pointer group">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-display font-bold text-white shadow-lg shadow-indigo-600/30 group-hover:bg-indigo-500 transition-colors">
-                        Z
-                    </div>
+                <a href="/" class="flex items-center gap-3 cursor-pointer group" aria-label="ZakoWhat bosh sahifa">
+                    {{ brand_mark("tool", "w-9 h-7 shrink-0 text-slate-100 group-hover:text-indigo-300 transition-colors") }}
                     <div class="flex flex-col">
-                        <span class="font-display tracking-widest text-lg font-bold text-white leading-none">ZAKOWHAT</span>
-                        <span class="text-[10px] tracking-wider uppercase text-slate-400 font-semibold mt-0.5">Konstruktor</span>
+                        <span class="font-display text-xl font-semibold text-slate-100 leading-none">ZakoWhat</span>
+                        <span class="text-[10px] tracking-wider uppercase text-slate-400 font-semibold mt-1">Konstruktor</span>
                     </div>
                 </a>
 
-                <nav class="hidden md:flex items-center gap-1 border-l border-slate-800 pl-6">
+                <nav class="hidden lg:flex items-center gap-1 border-l border-slate-800 pl-6" aria-label="Asboblar">
                     <a href="/" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition-colors">
                         Viktorinalar / Arena
                     </a>
@@ -80,7 +61,7 @@
                     <span id="save-status-text">Yuklanmoqda...</span>
                 </div>
 
-                <button onclick="openPreviewModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-sky-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button onclick="openPreviewModal()" aria-label="Ko'rish" title="Ko'rish" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-sky-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -95,14 +76,14 @@
                     <span>Nashr qilish</span>
                 </button>
 
-                <button onclick="openDraftsListModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer">
+                <button onclick="openDraftsListModal()" aria-label="Qoralamalar" title="Qoralamalar" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                     </svg>
                     <span class="hidden sm:inline">Qoralamalar</span>
                 </button>
 
-                <button onclick="createNewDraftPrompt()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-1.5 cursor-pointer">
+                <button onclick="createNewDraftPrompt()" aria-label="Yangi Kviz" title="Yangi Kviz" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                     </svg>
@@ -113,6 +94,7 @@
     </header>
 
     <!-- Main Container -->
+    <h1 class="sr-only">Kviz konstruktori</h1>
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         <!-- Published Banner (Shown when quiz is published) -->

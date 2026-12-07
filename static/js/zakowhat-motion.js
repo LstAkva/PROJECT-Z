@@ -73,6 +73,51 @@
     });
   }
 
+  // ---- Results screen: figures count up from 0, and a short burst of brand confetti ----------------
+  // Called by the page after the real numbers are written; never changes them (the final text is the
+  // number the server sent). Not defined at all under reduced motion, so the page shows numbers as-is.
+  function countUp(el) {
+    var target = parseInt((el.textContent || "").trim(), 10);
+    if (!isFinite(target) || target <= 0) return;
+    var started = null, duration = Math.min(900, 300 + target * 25);
+    function frame(t) {
+      if (started === null) started = t;
+      var k = Math.min(1, (t - started) / duration);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(frame);
+      else el.textContent = String(target);
+    }
+    el.textContent = "0";
+    requestAnimationFrame(frame);
+  }
+
+  function confetti() {
+    var layer = document.createElement("div");
+    layer.className = "zw-confetti";
+    layer.setAttribute("aria-hidden", "true");
+    var colours = ["var(--celebrate-a)", "var(--celebrate-b)", "var(--celebrate-c)"];
+    for (var i = 0; i < 42; i++) {
+      var piece = document.createElement("i");
+      piece.style.setProperty("--x", (Math.random() * 100).toFixed(1) + "vw");
+      piece.style.setProperty("--dx", ((Math.random() - 0.5) * 30).toFixed(1) + "vw");
+      piece.style.setProperty("--r", Math.round((Math.random() - 0.5) * 900) + "deg");
+      piece.style.setProperty("--d", (1.6 + Math.random() * 1.1).toFixed(2) + "s");
+      piece.style.setProperty("--delay", (Math.random() * 0.35).toFixed(2) + "s");
+      piece.style.setProperty("--c", colours[i % colours.length]);
+      layer.appendChild(piece);
+    }
+    document.body.appendChild(layer);
+    setTimeout(function () { layer.remove(); }, 3400);
+  }
+
+  window.zwCelebrateResults = function (root, celebrate) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-count-up]"), function (el) {
+      if (el.offsetParent !== null) countUp(el);
+    });
+    if (celebrate) confetti();
+  };
+
   function init() {
     setupReveals();
     watchText("[data-motion-enter]", "zw-enter");

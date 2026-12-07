@@ -143,7 +143,7 @@
                     </select>
                 </div>
 
-                <!-- Category Pills Wrap (Fully Wrapped on Mobile - Zero Hidden Horizontal Scrolling) -->
+                <!-- Category pills: wrapped on wide screens; one swipeable row on phones (the page itself never scrolls sideways) -->
                 <div class="category-pills-bar">
                     <span class="category-pills-label">Mavzular</span>
                     <div id="arena-category-pills" class="category-pills-list">
@@ -467,18 +467,18 @@
                 <!-- Svoya Igra: the final score is the headline figure (hidden for Zakovat) -->
                 <div id="results-score-wrap" class="hidden game-total">
                     <span class="game-total-label">Jami ball</span>
-                    <span id="results-total-score" class="game-total-value">0</span>
+                    <span id="results-total-score" class="game-total-value" data-count-up>0</span>
                 </div>
 
                 <dl class="game-figures game-figures-4">
                     <div class="game-figure is-correct">
                         <dt>To‘g‘ri</dt>
-                        <dd id="results-correct-count">0</dd>
+                        <dd id="results-correct-count" data-count-up>0</dd>
                         <dd class="game-figure-sub">To‘g‘ri javoblar</dd>
                     </div>
                     <div class="game-figure is-incorrect">
                         <dt>Noto‘g‘ri</dt>
-                        <dd id="results-incorrect-count">0</dd>
+                        <dd id="results-incorrect-count" data-count-up>0</dd>
                         <dd class="game-figure-sub">Xato javoblar</dd>
                     </div>
                     <div class="game-figure is-unanswered">
@@ -2067,9 +2067,24 @@
                 });
 
                 pillsContainer.innerHTML = pillsHtml;
+                // Phones show the topics as one swipeable row: keep the chosen one in view
+                const activePill = pillsContainer.querySelector('.category-pill.active');
+                if (activePill && pillsContainer.scrollWidth > pillsContainer.clientWidth) {
+                    pillsContainer.scrollLeft = Math.max(0, activePill.offsetLeft - pillsContainer.offsetLeft - 16);
+                }
+                markPillsScrollable();
+                if (!window.__zwPillsResize) {
+                    window.__zwPillsResize = true;
+                    window.addEventListener('resize', markPillsScrollable, { passive: true });
+                }
             } catch (err) {
                 console.warn('Failed to load categories:', err);
             }
+        }
+
+        function markPillsScrollable() {
+            const pills = document.getElementById('arena-category-pills');
+            if (pills) pills.classList.toggle('is-scrollable', pills.scrollWidth > pills.clientWidth + 1);
         }
 
         function handleCategoryChange(category) {
@@ -2394,7 +2409,25 @@
                 }
                 const play = card.querySelector('.pack-actions .btn-primary span');
                 if (play && p && p.state === 'in_progress') play.textContent = 'Davom etish';
+                paintPackBar(card, p);
             });
+        }
+
+        // Thin bar under the card: how far the running game is, or the best Zakovat result (correct / total).
+        // Svoya Igra points have no fixed maximum, so a finished Svoya Igra pack shows no bar.
+        function paintPackBar(card, p) {
+            card.querySelector('.pack-bar')?.remove();
+            const total = Number((p && p.total) || card.dataset.total);
+            let done = null, finished = false;
+            if (p && p.state === 'in_progress' && Number.isFinite(p.answered)) done = p.answered;
+            else if (p && p.state === 'completed' && p.best && Number.isFinite(p.best.correct)) { done = p.best.correct; finished = true; }
+            if (done === null || !(total > 0)) return;
+            const bar = document.createElement('div');
+            bar.className = `pack-bar${finished ? ' is-done' : ''}`;
+            bar.setAttribute('aria-hidden', 'true');
+            bar.innerHTML = '<span></span>';
+            bar.style.setProperty('--pack-bar', `${Math.max(3, Math.min(100, Math.round(done / total * 100)))}%`);
+            card.appendChild(bar);
         }
 
         // Generic labels repeat the section/mode and add noise; real themes (Tarix, Mantiq…) are kept.
@@ -2402,8 +2435,34 @@
         function packCategoryLabelHtml(category) {
             const c = (category || '').trim();
             if (!c || GENERIC_CATEGORY_LABELS.includes(c.toLowerCase())) return '<div class="pack-card-header" aria-hidden="true"></div>';
-            return `<div class="pack-card-header"><span class="pack-category">${escapeHtml(c)}</span></div>`;
+            const topic = packTopicKey(c);
+            return `<div class="pack-card-header"><span class="pack-topic" data-topic="${topic}">`
+                + `<span class="pack-topic-icon" aria-hidden="true">${PACK_TOPIC_ICONS[topic] || PACK_TOPIC_ICONS.other}</span>`
+                + `<span class="pack-category">${escapeHtml(c)}</span></span></div>`;
         }
+
+        // Each theme gets its own small line icon and accent (CSS --topic-*); unknown themes get the spark.
+        function packTopicKey(category) {
+            const c = String(category || '').toLowerCase().replace(/[^a-z]/g, '');
+            for (const key of ['tarix', 'adabiyot', 'geografiya', 'mantiq', 'madaniyat', 'milliy']) {
+                if (c.startsWith(key)) return key;
+            }
+            if (c.startsWith('fan')) return 'fan';
+            if (c.startsWith('san')) return 'sanat';
+            return 'other';
+        }
+        const PACK_TOPIC_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">${d}</svg>`;
+        const PACK_TOPIC_ICONS = {
+            tarix: PACK_TOPIC_SVG('<path d="M7 3h10M7 21h10M8 3c0 4 8 5 8 9s-8 5-8 9M16 3c0 4-8 5-8 9s8 5 8 9"/>'),
+            adabiyot: PACK_TOPIC_SVG('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'),
+            geografiya: PACK_TOPIC_SVG('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+            fan: PACK_TOPIC_SVG('<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3M7.5 15h9"/>'),
+            sanat: PACK_TOPIC_SVG('<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-1 1.4-2-.5-1.3.4-2.3 1.7-2.3H17a4 4 0 0 0 4-4C21 7.2 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>'),
+            mantiq: PACK_TOPIC_SVG('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'),
+            madaniyat: PACK_TOPIC_SVG('<path d="M3 21h18M5 21v-9M19 21v-9M9 21v-4a3 3 0 0 1 6 0v4M4 12h16M4 12c1.5-4 4.5-7 8-9 3.5 2 6.5 5 8 9"/>'),
+            milliy: PACK_TOPIC_SVG('<path d="M12 2l2.4 5.6L20 6l-1.6 5.6L22 12l-3.6 1L20 18l-5.6-1.6L12 22l-2.4-5.6L4 18l1.6-5L2 12l3.6-.4L4 6l5.6 1.6z"/>'),
+            other: PACK_TOPIC_SVG('<path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/>'),
+        };
 
         async function loadQuizzes() {
             state.isStaging = false;
@@ -2498,7 +2557,7 @@
                     const specsText = `<span>${specQuestions} savol</span><span>·</span>${specUnits}<span>~${specDuration} daq</span>`;
 
                     return `
-                        <div class="arena-pack-card" data-quiz-id="${q.quiz_id}" data-mode="${isClassic ? 'classic_zakovat' : (isSvoyak ? 'svoyak' : 'other')}">
+                        <div class="arena-pack-card" data-quiz-id="${q.quiz_id}" data-total="${Number(specQuestions) || ''}" data-mode="${isClassic ? 'classic_zakovat' : (isSvoyak ? 'svoyak' : 'other')}">
                             <div>
                                 ${packCategoryLabelHtml(q.category)}
 
@@ -3188,6 +3247,7 @@
             const timeLimit = (question.time_limit_seconds === 0) ? 0 : rawLimit;
             // A timed question (limit > 0) whose server-side remaining time is 0 must time out, not turn untimed.
             state.currentQuestionTimed = Number(question.time_limit_seconds) > 0;
+            state.clockFull = Number(question.time_limit_seconds) || 0;   // full time, for the ring around the clock
             renderRankedBadge();
             startTimer(timeLimit);
             if (question.timer_paused) {
@@ -3230,6 +3290,10 @@
                 if (!clockEl) return;
                 clockEl.classList.toggle('is-untimed', untimed);
                 clockEl.classList.toggle('is-low', !untimed && state.timeLeft <= 10);
+                // The ring empties with the time left (purely visual: the countdown itself is unchanged)
+                const full = Math.max(Number(state.clockFull) || 0, state.timeLeft);
+                clockEl.classList.toggle('has-ring', !untimed && full > 0);
+                if (!untimed && full > 0) clockEl.style.setProperty('--clock-frac', String(Math.max(0, state.timeLeft) / full));
                 if (announceEl && !untimed && state.timeLeft === 10) {
                     announceEl.innerText = '10 soniya qoldi';
                 }
@@ -3937,6 +4001,10 @@
                 sessionStorage.removeItem('zakowhat_quiz_id');
 
                 showScreen('screen-results');
+                // Finish feel: figures count up; confetti when at least one answer was right (motion layer, optional)
+                if (window.zwCelebrateResults) {
+                    window.zwCelebrateResults(document.getElementById('screen-results'), (data.total_correct ?? 0) > 0);
+                }
             } catch (err) {
                 await zwAlert('Natijalar xatoligi: ' + err.message);
                 throw err;
